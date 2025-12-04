@@ -1,0 +1,23 @@
+{
+  "Name": "WebDb",
+  "Tables": [
+    {
+      "Name": "name_proj",
+      "Fields": [
+        {
+          "Name": "\u0433\u0448\u0433",
+          "Type": 2
+        },
+        {
+          "Name": "Price",
+          "Type": 4
+        },
+        {
+          "Name": "HtmlPage",
+          "Type": 0
+        }
+      ],
+      "Rows": []
+    }
+  ]
+}

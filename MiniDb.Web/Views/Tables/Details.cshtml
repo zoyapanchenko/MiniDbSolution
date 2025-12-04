@@ -1,0 +1,100 @@
+﻿@using MiniDb.Core
+@model Table
+
+@{
+    ViewData["Title"] = "Table Details - " + Model.Name;
+}
+
+<h1>Table: @Model.Name</h1>
+<p>
+    <a asp-controller="Tables" asp-action="Projection" asp-route-name="@Model.Name"
+       class="btn btn-outline-primary">
+        Projection
+    </a>
+    <form asp-controller="Tables"
+          asp-action="Delete"
+          asp-route-name="@Model.Name"
+          method="post"
+          style="display:inline"
+          onsubmit="return confirm('Delete table \'@Model.Name\'?');">
+        <button type="submit" class="btn btn-outline-danger">
+            Delete table
+        </button>
+    </form>
+</p>
+
+<h3>Fields</h3>
+<ul>
+    @foreach (var field in Model.Fields)
+    {
+        <li>@field.Name (@field.Type)</li>
+    }
+</ul>
+
+<h3>Rows</h3>
+
+<p>
+    <a asp-action="AddRow" asp-route-name="@Model.Name" class="btn btn-primary">
+        Add Row
+    </a>
+</p>
+
+@if (Model.Rows.Count == 0)
+{
+    <p>No rows yet.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>#</th>
+                @foreach (var field in Model.Fields)
+                {
+                    <th>@field.Name</th>
+                }
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Rows.Count; i++)
+            {
+                var row = Model.Rows[i];
+                <tr>
+                    <td>@(i + 1)</td>
+                    @foreach (var field in Model.Fields)
+                    {
+                        var value = row.Values.ContainsKey(field.Name)
+                        ? row.Values[field.Name]
+                        : null;
+                        <td>@(value?.ToString() ?? "")</td>
+                    }
+                    <td>
+                        <a asp-action="EditRow"
+                           asp-route-name="@Model.Name"
+                           asp-route-index="@i"
+                           class="btn btn-sm btn-outline-secondary">
+                            Edit
+                        </a>
+
+                        <form asp-action="DeleteRow"
+                              asp-route-name="@Model.Name"
+                              asp-route-index="@i"
+                              method="post"
+                              style="display:inline">
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('Delete this row?');">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<p>
+    <a asp-controller="Database" asp-action="Index" class="btn btn-secondary">Back to database</a>
+</p>

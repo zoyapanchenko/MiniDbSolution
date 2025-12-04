@@ -1,0 +1,51 @@
+﻿@using MiniDb.Core
+@model Table
+
+@{
+    ViewData["Title"] = "Projection - " + Model.Name;
+}
+
+<h1>Projection for @Model.Name</h1>
+
+<form asp-action="Projection" method="post">
+    <input type="hidden" name="name" value="@Model.Name" />
+
+    <div class="form-group mb-3">
+        <label for="newTableName">New table name</label>
+        <input type="text" name="newTableName" id="newTableName"
+               value="@($"{Model.Name}_proj")"
+               class="form-control" />
+    </div>
+
+    <h3>Select fields</h3>
+
+    <div class="mb-3">
+        @foreach (var field in Model.Fields)
+        {
+            <div class="form-check">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="selectedFields"
+                       id="field_@field.Name"
+                       value="@field.Name"
+                       checked="checked" />
+                <label class="form-check-label" for="field_@field.Name">
+                    @field.Name (@field.Type)
+                </label>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create projection</button>
+    <a asp-action="Details" asp-route-name="@Model.Name" class="btn btn-secondary">Cancel</a>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="text-danger mt-3">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}

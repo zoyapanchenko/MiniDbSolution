@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Create Database";
+}
+
+<h1>Create new database</h1>
+
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label for="name">Database name</label>
+        <input type="text" name="name" id="name" class="form-control" />
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="text-danger">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}

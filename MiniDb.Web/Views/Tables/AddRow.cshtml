@@ -1,0 +1,48 @@
+﻿@using MiniDb.Core
+@model Table
+
+@{
+    ViewData["Title"] = "Add Row - " + Model.Name;
+}
+
+<h1>Add Row to @Model.Name</h1>
+
+<form asp-action="AddRow" method="post">
+    <input type="hidden" name="name" value="@Model.Name" />
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Field</th>
+                <th>Value</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var field in Model.Fields)
+            {
+                <tr>
+                    <td>
+                        @field.Name
+                        <input type="hidden" name="fieldNames" value="@field.Name" />
+                    </td>
+                    <td>
+                        <input type="text" name="fieldValues" class="form-control" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Add</button>
+    <a asp-action="Details" asp-route-name="@Model.Name" class="btn btn-secondary">Cancel</a>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="text-danger mt-3">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}

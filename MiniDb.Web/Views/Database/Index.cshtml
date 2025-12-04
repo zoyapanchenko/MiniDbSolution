@@ -1,0 +1,124 @@
+﻿@using MiniDb.Web.Services
+@using MiniDb.Core
+@model DatabaseService
+
+@{
+    ViewData["Title"] = "Database";
+    var allDbs = Model.ListDatabaseNames().ToList();
+}
+
+<h1>Database</h1>
+
+@if (!Model.HasDatabase)
+{
+    <p><strong>Current database:</strong> none</p>
+}
+else
+{
+    <p><strong>Current database:</strong> @Model.CurrentDatabase!.Name</p>
+}
+
+<p>
+    <a asp-controller="Database" asp-action="Create" class="btn btn-primary">Create new database</a>
+</p>
+
+<h2>Available databases</h2>
+
+@if (allDbs.Count == 0)
+{
+    <p>No databases found.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th style="width: 220px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var name in allDbs)
+            {
+                <tr>
+                    <td>@name</td>
+                    <td>
+                        <form asp-action="Open" method="post" style="display:inline">
+                            <input type="hidden" name="dbName" value="@name" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                Open
+                            </button>
+                        </form>
+
+                        <form asp-action="Delete" method="post" style="display:inline"
+                              onsubmit="return confirm('Delete database \'@name\'? This cannot be undone.');">
+                            <input type="hidden" name="dbName" value="@name" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
+
+@if (Model.HasDatabase && Model.CurrentDatabase!.Tables.Count > 0)
+{
+    <h2>Tables in current database</h2>
+
+    <p>
+        <a asp-controller="Tables" asp-action="Create" class="btn btn-success">
+            Create table in @Model.CurrentDatabase!.Name
+        </a>
+    </p>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Table name</th>
+                <th style="width: 220px;"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var table in Model.CurrentDatabase!.Tables)
+            {
+                <tr>
+                    <td>@table.Name</td>
+                    <td>
+                        <a asp-controller="Tables"
+                           asp-action="Details"
+                           asp-route-name="@table.Name"
+                           class="btn btn-sm btn-outline-secondary">
+                            Open
+                        </a>
+
+                        <form asp-controller="Tables"
+                              asp-action="Delete"
+                              asp-route-name="@table.Name"
+                              method="post"
+                              style="display:inline"
+                              onsubmit="return confirm('Delete table \'@table.Name\' from database \'@Model.CurrentDatabase!.Name\'?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+}
+else if (Model.HasDatabase)
+{
+    <h2>Tables in current database</h2>
+    <p>No tables yet.</p>
+    <p>
+        <a asp-controller="Tables" asp-action="Create" class="btn btn-success">
+            Create table in @Model.CurrentDatabase!.Name
+        </a>
+    </p>
+}

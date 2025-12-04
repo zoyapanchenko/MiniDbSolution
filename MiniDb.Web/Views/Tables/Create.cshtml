@@ -1,0 +1,58 @@
+﻿@using MiniDb.Core
+@{
+    ViewData["Title"] = "Create Table";
+    var fieldTypes = Enum.GetValues(typeof(FieldType)).Cast<FieldType>();
+}
+
+<h1>Create new table</h1>
+
+<form asp-action="Create" method="post">
+    <div class="form-group mb-3">
+        <label for="name">Table name</label>
+        <input type="text" name="name" id="name" class="form-control" />
+    </div>
+
+    <h3>Fields</h3>
+    <p>You can add several fields. Empty rows will be ignored.</p>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Field name</th>
+                <th>Field type</th>
+            </tr>
+        </thead>
+        <tbody id="fields-body">
+            @for (int i = 0; i < 5; i++)
+            {
+                <tr>
+                    <td>
+                        <input type="text" name="fieldNames" class="form-control" />
+                    </td>
+                    <td>
+                        <select name="fieldTypes" class="form-select">
+                            <option value="">-- select --</option>
+                            @foreach (var t in fieldTypes)
+                            {
+                                <option value="@t">@t</option>
+                            }
+                        </select>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Create</button>
+    <a asp-controller="Database" asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="text-danger mt-3">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <div>@error.ErrorMessage</div>
+        }
+    </div>
+}
